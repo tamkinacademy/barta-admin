@@ -52,6 +52,7 @@ $('save').onclick=()=>{try{['ad'].forEach(k=>localStorage.setItem(k,$(k).value.t
 $('login').onclick=async()=>{
   const p=new firebase.auth.GoogleAuthProvider();
   p.addScope('https://www.googleapis.com/auth/blogger');
+  p.setCustomParameters({prompt:'consent'});
   try{
     const r=await firebase.auth().signInWithPopup(p);
     token=r.credential.accessToken;
