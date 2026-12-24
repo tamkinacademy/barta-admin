@@ -22,7 +22,6 @@ button:disabled{opacity:.5}
 <main>
 <h1>চাকরি ও টিউশন বার্তা</h1>
 <details id="setup"><summary>সেটিংস (একবার পূরণ করুন)</summary>
-<label>Blog ID<input id="bid" inputmode="numeric"></label>
 <label>বিজ্ঞাপনের কোড (প্রতিটি নতুন পোস্টের নিচে বসবে)<textarea id="ad" rows="4"></textarea></label>
 <button id="save">সেটিংস সেভ করুন</button>
 </details>
@@ -47,10 +46,9 @@ const $=id=>document.getElementById(id);
 const say=t=>$('msg').textContent=t;
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let token='';
-['bid','ad'].forEach(k=>{try{$(k).value=localStorage.getItem(k)||''}catch(e){}});
-if(!$('bid').value)$('setup').open=true;
+['ad'].forEach(k=>{try{$(k).value=localStorage.getItem(k)||''}catch(e){}});
 firebase.initializeApp({apiKey:"AIzaSyA6Ggn_0yDOPIpq8bc8dFZz_pfHcgIJG8I",authDomain:"barta-94cf7.firebaseapp.com",projectId:"barta-94cf7",appId:"1:80841250850:web:8590742299efbb167a927b"});
-$('save').onclick=()=>{try{['bid','ad'].forEach(k=>localStorage.setItem(k,$(k).value.trim()));say('সেটিংস সেভ হয়েছে।')}catch(e){say('এই ব্রাউজারে সেভ করা যাচ্ছে না।')}};
+$('save').onclick=()=>{try{['ad'].forEach(k=>localStorage.setItem(k,$(k).value.trim()));say('সেটিংস সেভ হয়েছে।')}catch(e){say('এই ব্রাউজারে সেভ করা যাচ্ছে না।')}};
 $('login').onclick=async()=>{
   const p=new firebase.auth.GoogleAuthProvider();
   p.addScope('https://www.googleapis.com/auth/blogger');
@@ -63,7 +61,7 @@ $('login').onclick=async()=>{
 $('post').onclick=async()=>{
   const v=id=>$(id).value.trim();
   if(!token)return say('আগে লগইন করুন।');
-  if(!v('bid')||!v('title'))return say('Blog ID আর শিরোনাম দিন।');
+  if(!v('title'))return say('শিরোনাম দিন।');
   if(v('link')&&!/^https?:\/\//i.test(v('link')))return say('লিংকটি https:// দিয়ে শুরু করুন।');
   const rows=[['প্রতিষ্ঠান / এলাকা','org'],['যোগ্যতা','qual'],['বেতন','pay'],['শেষ তারিখ','date']]
     .filter(r=>v(r[1])).map(r=>`<p><b>${r[0]}:</b> ${esc(v(r[1]))}</p>`).join('');
@@ -71,7 +69,10 @@ $('post').onclick=async()=>{
     +(v('link')?`<p><a href="${esc(v('link'))}" target="_blank" rel="noopener">মূল বিজ্ঞপ্তি দেখুন</a></p>`:'')+v('ad');
   $('post').disabled=true;say('পোস্ট হচ্ছে…');
   try{
-    const res=await fetch(`https://www.googleapis.com/blogger/v3/blogs/${encodeURIComponent(v('bid'))}/posts/`,{
+    const found=await fetch('https://www.googleapis.com/blogger/v3/blogs/byurl?url='+encodeURIComponent('https://tamkinacademy.blogspot.com/'),{headers:{Authorization:'Bearer '+token}});
+    const blog=await found.json();
+    if(!found.ok)throw new Error(blog.error?.message||found.status);
+    const res=await fetch(`https://www.googleapis.com/blogger/v3/blogs/${blog.id}/posts/`,{
       method:'POST',
       headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
       body:JSON.stringify({title:v('title'),content,labels:[v('type')]})
