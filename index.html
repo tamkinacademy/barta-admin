@@ -52,11 +52,11 @@ $('save').onclick=()=>{try{['ad'].forEach(k=>localStorage.setItem(k,$(k).value.t
 $('login').onclick=async()=>{
   const p=new firebase.auth.GoogleAuthProvider();
   p.addScope('https://www.googleapis.com/auth/blogger');
-  p.setCustomParameters({prompt:'consent'});
+  p.setCustomParameters({prompt:'select_account consent'});
   try{
     const r=await firebase.auth().signInWithPopup(p);
     token=r.credential.accessToken;
-    say('লগইন হয়েছে।');
+    say('লগইন হয়েছে: '+r.user.email);
   }catch(e){say('লগইন হয়নি। ('+e.code+')')}
 };
 $('post').onclick=async()=>{
